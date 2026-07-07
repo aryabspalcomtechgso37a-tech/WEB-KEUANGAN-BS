@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabungan — Masuk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+  <style>
+    :root {
+      --primary:      #3B6EE8;
+      --primary-dark: #1A3E99;
+      --primary-light:#D6E4FF;
+      --navy:         #0E2240;
+      --muted:        #6B82A6;
+      --border:       #DDE8F8;
+      --bg:           #EEF4FF;
+      --card:         #FFFFFF;
+      --income:       #0CA882;
+      --expense:      #E8404A;
+      --shadow:       0 8px 28px -10px rgba(59,110,232,0.28);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Sora', sans-serif; }
+
+    /* ===== Layout: 2 kolom ===== */
+    body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 760px) {
+      body { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+    }
+
+    /* ===== KIRI: hanya background biru + foto pas ===== */
+    .left-panel {
+      background: linear-gradient(155deg, #0E2240 0%, #1A3E99 45%, #3B6EE8 80%, #6FA0FF 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    /* dekorasi lingkaran samar */
+    .left-panel::before {
+      content: '';
+      position: absolute; width: 380px; height: 380px;
+      border-radius: 50%; background: rgba(255,255,255,0.05);
+      top: -130px; right: -110px; pointer-events: none;
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute; width: 260px; height: 260px;
+      border-radius: 50%; background: rgba(255,255,255,0.04);
+      bottom: -90px; left: -70px; pointer-events: none;
+    }
+
+    /* --- Foto pas: rasio 3×4, bisa diklik untuk ganti --- */
+    .pas-foto-wrap {
+      position: relative;
+      z-index: 1;
+      /* 3cm × 4cm ≈ 113px × 151px pada 96dpi; kita buat lebih besar agar terlihat jelas */
+      width: 230px;   /* 3 × 54px */
+      height: 300px;  /* 4 × 54px */
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 12px 40px -10px rgba(0,0,0,0.5),
+                  0 0 0 3px rgba(255,255,255,0.25);
+      transition: box-shadow .18s, transform .18s;
+      background: rgba(255,255,255,0.12);
+    }
+    .pas-foto-wrap:hover {
+      transform: scale(1.03);
+      box-shadow: 0 18px 48px -10px rgba(0,0,0,0.55),
+                  0 0 0 3px rgba(255,255,255,0.45);
+    }
+    /* default: ikon + teks */
+    .pas-foto-default {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 10px; color: rgba(255,255,255,0.75);
+    }
+    .pas-foto-default .pf-icon { font-size: 36px; }
+    .pas-foto-default .pf-text { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.4; opacity: 0.85; }
+    /* foto setelah upload — HD, crop center-top seperti pas foto */
+    #pasFotoImg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: none;
+      image-rendering: -webkit-optimize-contrast; /* Safari */
+      image-rendering: crisp-edges;               /* Firefox fallback */
+    }
+    /* overlay kamera saat hover */
+    .pas-foto-cam {
+      position: absolute; inset: 0;
+      background: rgba(10,30,70,0.45);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 6px; color: #fff;
+      opacity: 0; transition: opacity .16s;
+      font-size: 11px; font-weight: 600;
+    }
+    .pas-foto-wrap:hover .pas-foto-cam { opacity: 1; }
+    .pas-foto-cam .cam-icon { font-size: 24px; }
+
+    /* ===== KANAN: panel auth ===== */
+    .right-panel {
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 24px;
+    }
+    .auth-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      width: 100%; max-width: 400px;
+      box-shadow: var(--shadow);
+    }
+
+    /* --- Logo kanan (bisa ganti foto) --- */
+    .form-logo-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; margin-bottom: 16px;
+    }
+    .form-logo-btn {
+      position: relative;
+      width: 60px; height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary), #7AABFF);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 6px 20px -5px rgba(59,110,232,0.45);
+      cursor: pointer;
+      overflow: hidden;
+      border: none;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .form-logo-btn:hover { transform: scale(1.06); box-shadow: 0 10px 26px -6px rgba(59,110,232,0.5); }
+    #formLogoImg {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; border-radius: 18px;
+      display: none;
+      image-rendering: -webkit-optimize-contrast;
+    }
+    .form-logo-cam {
+      position: absolute; inset: 0; border-radius: 18px;
+      background: rgba(10,30,70,0.45);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; opacity: 0; transition: opacity .15s;
+    }
+    .form-logo-btn:hover .form-logo-cam { opacity: 1; }
+    .form-logo-emoji { font-size: 28px; }
+
+    /* --- Tab switcher --- */
+    .auth-tabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px; margin-bottom: 24px;
+    }
+    .auth-tab {
+      flex: 1; border: none; background: transparent; cursor: pointer;
+      font-family: 'Inter', sans-serif; font-weight: 600; font-size: 12.5px;
+      padding: 8px 8px; border-radius: 999px; color: var(--muted);
+      transition: all .15s ease; white-space: nowrap;
+    }
+    .auth-tab.active { background: var(--primary); color: #fff; }
+
+    /* --- Form header text --- */
+    .form-title {
+      font-size: 21px; font-weight: 800; color: var(--navy);
+      letter-spacing: -0.02em; text-align: center;
+    }
+    .form-sub {
+      font-size: 13px; color: var(--muted);
+      margin-top: 4px; margin-bottom: 22px; text-align: center;
+    }
+    /* --- Nama brand (bisa diklik & diedit langsung), tetap di tengah --- */
+    #brandNameText {
+      display: inline-block;
+      outline: none;
+      cursor: text;
+      padding: 0 3px;
+      border-radius: 6px;
+      border-bottom: 1.5px dashed transparent;
+      transition: border-color .15s, background .15s;
+    }
+    #brandNameText:hover,
+    #brandNameText:focus {
+      border-color: var(--primary);
+      background: rgba(59,110,232,0.06);
+    }
+
+    /* --- Views --- */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* --- Fields --- */
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .input-wrap { position: relative; }
+    .input-wrap .input-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 15px; pointer-events: none; opacity: 0.45;
+    }
+    .input-wrap input {
+      width: 100%; font-family: 'Inter', sans-serif;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px 38px 11px 36px; font-size: 14px;
+      background: var(--bg); color: var(--navy); font-weight: 500;
+      transition: border-color .14s, box-shadow .14s;
+    }
+    .input-wrap input:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,110,232,0.12);
+    }
+    .input-wrap input.error { border-color: var(--expense); }
+    .eye-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 16px;
+      padding: 4px; opacity: 0.45; transition: opacity .14s;
+    }
+    .eye-btn:hover { opacity: 1; }
+
+    /* --- Password strength --- */
+    .pw-strength { margin-top: 6px; display: none; }
+    .pw-bars { display: flex; gap: 4px; margin-bottom: 4px; }
+    .pw-bar { flex: 1; height: 3px; border-radius: 999px; background: var(--border); transition: background .2s; }
+    .pw-bar.filled-1 { background: var(--expense); }
+    .pw-bar.filled-2 { background: #F59E0B; }
+    .pw-bar.filled-3 { background: var(--income); }
+    .pw-label { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* --- Messages --- */
+    .msg { border-radius: 11px; padding: 10px 13px; font-size: 13px; font-weight: 600; margin-bottom: 14px; display: none; }
+    .msg.error   { background: #FDEAEB; color: var(--expense); display: flex; gap: 6px; align-items: flex-start; }
+    .msg.success { background: #E1F6F1; color: #0CA882;        display: flex; gap: 6px; align-items: flex-start; }
+    .msg.info    { background: var(--primary-light); color: var(--primary-dark); display: flex; gap: 6px; align-items: flex-start; }
+
+    /* --- Buttons --- */
+    .btn-auth {
+      width: 100%; border: none; cursor: pointer;
+      font-family: 'Inter', sans-serif; font-weight: 700; font-size: 15px;
+      border-radius: 12px; padding: 13px;
+      background: linear-gradient(135deg, var(--primary), #2F5BE0);
+      color: #fff; box-shadow: 0 8px 22px -8px rgba(59,110,232,0.55);
+      transition: transform .14s, background .14s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-top: 6px;
+    }
+    .btn-auth:hover   { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); transform: translateY(-1px); }
+    .btn-auth:active  { transform: scale(0.98); }
+    .btn-auth:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-auth .spinner {
+      width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin .7s linear infinite; display: none;
+    }
+    .btn-auth.loading .spinner { display: block; }
+    .btn-auth.loading .btn-text { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- Links --- */
+    .forgot-link {
+      display: block; text-align: right; font-size: 12.5px;
+      color: var(--primary); font-weight: 600; cursor: pointer;
+      margin-bottom: -4px; text-decoration: none;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+    .bottom-link { text-align: center; margin-top: 18px; font-size: 13px; color: var(--muted); }
+    .bottom-link a { color: var(--primary); font-weight: 600; cursor: pointer; text-decoration: none; }
+    .bottom-link a:hover { text-decoration: underline; }
+
+    /* --- OTP box --- */
+    .otp-box {
+      background: var(--primary-light); border: 1.5px dashed var(--primary);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; text-align: center;
+    }
+    .otp-box .otp-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .otp-box .otp-code  { font-size: 30px; font-weight: 800; letter-spacing: 8px; color: var(--primary-dark); font-family: 'Sora', sans-serif; }
+    .otp-box .otp-exp   { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+
+    /* --- Checkbox --- */
+    .check-row { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 14px; }
+    .check-row input[type="checkbox"] { margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+    .check-row label { font-size: 12.5px; color: var(--muted); font-weight: 500; line-height: 1.5; cursor: pointer; }
+
+    @media (max-width: 480px) { .auth-card { padding: 26px 20px; } }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ===== KIRI: Background biru + foto pas ===== -->
+<div class="left-panel">
+  <!-- Foto pas 3×4, klik untuk ganti -->
+  <div class="pas-foto-wrap" id="pasFotoWrap" title="Klik untuk ganti foto">
+    <div class="pas-foto-default" id="pasFotoDefault">
+      <span class="pf-icon">🖼️</span>
+      <span class="pf-text">Klik untuk<br>pasang foto</span>
+    </div>
+    <img id="pasFotoImg" src="" alt="Foto Pas">
+    <div class="pas-foto-cam">
+      <span class="cam-icon">📷</span>
+      <span>Ganti Foto</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== KANAN: Form login ===== -->
+<div class="right-panel">
+  <div class="auth-card">
+
+    <!-- Logo tengah yang bisa diganti -->
+    <div class="form-logo-wrap">
+      <button class="form-logo-btn" id="formLogoBtn" title="Klik untuk ganti logo">
+        <span class="form-logo-emoji" id="formLogoEmoji">💰</span>
+        <img id="formLogoImg" src="" alt="Logo">
+        <div class="form-logo-cam">📷</div>
+      </button>
+    </div>
+
+    <!-- Tab switcher -->
+    <div class="auth-tabs" id="authTabs">
+      <button class="auth-tab active" data-view="login">Masuk</button>
+      <button class="auth-tab"        data-view="register">Buat Akun</button>
+      <button class="auth-tab"        data-view="forgot">Lupa Password</button>
+    </div>
+
+    <!-- ============ VIEW: Login ============ -->
+    <div class="view active" id="view-login">
+      <div class="form-title"><span id="brandNameText" contenteditable="true" spellcheck="false" title="Klik untuk ganti nama">AryaBs</span></div>
+      <div class="form-sub">Pencatatan Keuangan</div>
+
+      <div class="msg" id="login-msg"></div>
+
+      <div class="field">
+        <label>Email atau Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="login-id" placeholder="Masukan email atau username" autocomplete="username">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="login-pw" placeholder="Masukan Password" autocomplete="current-password">
+          <button class="eye-btn" type="button" data-target="login-pw">👁️</button>
+        </div>
+      </div>
+      <a class="forgot-link" id="goForgot">Lupa password?</a>
+
+      <button class="btn-auth" id="loginBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Masuk</span>
+      </button>
+      <div class="bottom-link">Belum punya akun? <a id="goRegister">Buat Akun</a></div>
+    </div>
+
+    <!-- ============ VIEW: Register ============ -->
+    <div class="view" id="view-register">
+      <div class="form-title">Buat Akun Baru</div>
+      <div class="form-sub">Daftar gratis, data tersimpan aman</div>
+
+      <div class="msg" id="register-msg"></div>
+
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="reg-username" placeholder="Masukan username" autocomplete="username" maxlength="50">
+        </div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="reg-email" placeholder="Masukan email" autocomplete="email">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="reg-pw" placeholder="Min. 6 karakter" autocomplete="new-password">
+          <button class="eye-btn" type="button" data-target="reg-pw">👁️</button>
+        </div>
+        <div class="pw-strength" id="pw-strength">
+          <div class="pw-bars">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+          </div>
+          <div class="pw-label" id="pw-label-text">Lemah</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Konfirmasi Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="reg-pw2" placeholder="Ulangi password" autocomplete="new-password">
+          <button class="eye-btn" type="button" data-target="reg-pw2">👁️</button>
+        </div>
+      </div>
+      <div class="check-row">
+        <input type="checkbox" id="agreeCheck">
+        <label for="agreeCheck">Saya setuju data saya disimpan secara lokal di perangkat ini untuk keperluan aplikasi Tabungan.</label>
+      </div>
+
+      <button class="btn-auth" id="registerBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Buat Akun</span>
+      </button>
+      <div class="bottom-link">Sudah punya akun? <a id="goLogin">Masuk</a></div>
+    </div>
+
+    <!-- ============ VIEW: Lupa Password ============ -->
+    <div class="view" id="view-forgot">
+      <div class="form-title">Lupa Password</div>
+      <div class="form-sub">Masukkan email terdaftar untuk mendapatkan kode reset</div>
+
+      <div class="msg" id="forgot-msg"></div>
+
+      <div class="field">
+        <label>Email Terdaftar</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="forgot-email" placeholder="Masukan email">
+        </div>
+      </div>
+
+      <button class="btn-auth" id="requestOtpBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Kirim Kode Reset</span>
+      </button>
+      <div class="bottom-link">Ingat password? <a id="goLoginForgot">Masuk</a></div>
+    </div>
+
+    <!-- ============ VIEW: Reset Password ============ -->
+    <div class="view" id="view-reset">
+      <div class="form-title">Reset Password</div>
+      <div class="form-sub">Masukkan kode dan password baru Anda</div>
+
+      <div class="msg" id="reset-msg"></div>
+
+      <div class="otp-box">
+        <div class="otp-label">Kode Reset Anda (berlaku 15 menit)</div>
+        <div class="otp-code" id="otpDisplayCode">——</div>
+        <div class="otp-exp">Simpan kode ini sebelum melanjutkan</div>
+      </div>
+
+      <div class="field">
+        <label>Masukkan Kode 6 Digit</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔑</span>
+          <input type="text" id="otp-input" placeholder="Contoh: 123456" maxlength="6" inputmode="numeric">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password Baru</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="new-pw" placeholder="Min. 6 karakter" autocomplete="new-password">
+          <button class="eye-btn" type="button" data-target="new-pw">👁️</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Konfirmasi Password Baru</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="new-pw2" placeholder="Ulangi password baru" autocomplete="new-password">
+          <button class="eye-btn" type="button" data-target="new-pw2">👁️</button>
+        </div>
+      </div>
+
+      <button class="btn-auth" id="resetBtn">
+        <div class="spinner"></div>
+        <span class="btn-text">Simpan Password Baru</span>
+      </button>
+      <div class="bottom-link"><a id="backToForgot">← Kirim ulang kode</a></div>
+    </div>
+
+  </div><!-- /auth-card -->
+</div><!-- /right-panel -->
+
+<!-- Hidden file inputs -->
+<input type="file" id="pasFotoInput"  accept="image/*" style="display:none;">
+<input type="file" id="formLogoInput" accept="image/*" style="display:none;">
+
+<script src="auth.js"></script>
+<script>
+'use strict';
+
+/* ============================================================
+   Foto Pas (kiri) — TERSIMPAN PER AKUN di server (kolom users.logo),
+   bukan lagi di localStorage (yang sebelumnya dibagi ke semua akun
+   di perangkat yang sama).
+
+   Alur:
+   - Akun baru -> foto kosong (belum ada logo tersimpan).
+   - Ketik email/username di kolom login -> foto akun tsb (jika ada)
+     otomatis dicari & ditampilkan (get_photo.php, publik/read-only).
+   - Klik foto utk ganti -> preview langsung. Jika saat itu sudah
+     login (mis. balik ke halaman ini), langsung disimpan ke akun.
+     Jika belum login, foto ditahan (pending) dan baru disimpan ke
+     akun setelah login/daftar berhasil (update_photo.php).
+   ============================================================ */
+const pasFotoWrap    = document.getElementById('pasFotoWrap');
+const pasFotoImg     = document.getElementById('pasFotoImg');
+const pasFotoDefault = document.getElementById('pasFotoDefault');
+const pasFotoInput   = document.getElementById('pasFotoInput');
+
+let pendingPasFoto     = null; // foto yg dipilih sebelum login, menunggu disimpan ke akun
+let pendingFormLogo    = null; // logo kecil (kanan) yg dipilih sebelum login
+let pendingDisplayName = null; // nama brand yg diubah sebelum login
+let lastLookupId   = '';   // hindari lookup berulang utk identifier yg sama
+
+function applyPasFoto(dataUrl) {
+  if (dataUrl) {
+    pasFotoImg.src = dataUrl;
+    pasFotoImg.style.display = 'block';
+    pasFotoDefault.style.display = 'none';
+  } else {
+    pasFotoImg.src = '';
+    pasFotoImg.style.display = 'none';
+    pasFotoDefault.style.display = 'flex';
+  }
+}
+
+async function lookupPasFotoFor(identifier) {
+  identifier = identifier.trim();
+  if (identifier === lastLookupId) return;
+  lastLookupId = identifier;
+  if (identifier.length < 3) {
+    if (!pendingPasFoto)     applyPasFoto(null);
+    if (!pendingFormLogo)    applyFormLogo(null);
+    if (!pendingDisplayName) applyBrandName(null);
+    return;
+  }
+  try {
+    const res = await window.AuthSystem.getPhoto(identifier);
+    if (res && res.ok) {
+      /* jangan timpa nilai yg baru saja diubah user sendiri (pending) */
+      if (!pendingPasFoto)     applyPasFoto(res.logo || null);
+      if (!pendingFormLogo)    applyFormLogo(res.form_logo || null);
+      if (!pendingDisplayName) applyBrandName(res.display_name || null);
+    }
+  } catch (_) { /* diamkan, biarkan tampilan apa adanya */ }
+}
+
+/* Debounce: cari foto akun setiap kali user mengetik email/username */
+let pasFotoLookupTimer = null;
+function scheduleLookup(identifier) {
+  clearTimeout(pasFotoLookupTimer);
+  pasFotoLookupTimer = setTimeout(() => lookupPasFotoFor(identifier), 450);
+}
+document.getElementById('login-id').addEventListener('input', e => scheduleLookup(e.target.value));
+
+/* Kalau browser ini sebelumnya pernah login, langsung tampilkan email/username
+   terakhir + coba tampilkan fotonya, supaya tidak perlu ketik ulang. */
+try {
+  const lastId = localStorage.getItem('last_login_id');
+  if (lastId) {
+    const loginIdField = document.getElementById('login-id');
+    if (!loginIdField.value) loginIdField.value = lastId;
+    lookupPasFotoFor(lastId);
+  }
+} catch (_) {}
+
+pasFotoWrap.addEventListener('click', () => pasFotoInput.click());
+pasFotoInput.addEventListener('change', function(e) {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    /* Simpan langsung base64 asli — TANPA resize/canvas agar tetap HD */
+    const url = ev.target.result;
+    applyPasFoto(url);
+    const existingSession = window.AuthSystem.getSession();
+    if (existingSession) {
+      /* Sudah login -> langsung simpan ke akun ini di server */
+      await window.AuthSystem.updatePhoto(url);
+    } else {
+      /* Belum login -> tahan dulu, simpan setelah login/daftar berhasil */
+      pendingPasFoto = url;
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ============================================================
+   Logo kanan (bisa diganti)
+   ============================================================ */
+const formLogoBtn   = document.getElementById('formLogoBtn');
+const formLogoImg   = document.getElementById('formLogoImg');
+const formLogoEmoji = document.getElementById('formLogoEmoji');
+const formLogoInput = document.getElementById('formLogoInput');
+
+function applyFormLogo(dataUrl) {
+  if (dataUrl) {
+    formLogoImg.src = dataUrl;
+    formLogoImg.style.display = 'block';
+    formLogoEmoji.style.display = 'none';
+  } else {
+    formLogoImg.src = '';
+    formLogoImg.style.display = 'none';
+    formLogoEmoji.style.display = '';
+  }
+}
+
+/* Nama brand ("AryaBs") — per akun, tersimpan otomatis di server */
+function applyBrandName(name) {
+  const el = document.getElementById('brandNameText');
+  if (!el) return;
+  if (document.activeElement === el) return; /* jangan timpa saat sedang diketik */
+  el.textContent = name || 'AryaBs';
+}
+
+formLogoBtn.addEventListener('click', () => formLogoInput.click());
+formLogoInput.addEventListener('change', function(e) {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    /* Simpan langsung base64 asli — tetap HD */
+    const url = ev.target.result;
+    applyFormLogo(url);
+    const existingSession = window.AuthSystem.getSession();
+    if (existingSession) {
+      /* Sudah login -> langsung simpan ke akun ini di server */
+      await window.AuthSystem.updateProfile({ form_logo: url });
+    } else {
+      /* Belum login -> tahan dulu, simpan setelah login/daftar berhasil */
+      pendingFormLogo = url;
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ============================================================
+   Nama brand ("AryaBs") — bisa diklik & diedit langsung,
+   posisi tetap di tengah (mewarisi text-align:center dari .form-title),
+   tersimpan otomatis per akun seperti foto pas & logo kecil.
+   ============================================================ */
+const brandNameEl = document.getElementById('brandNameText');
+if (brandNameEl) {
+  brandNameEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); brandNameEl.blur(); }
+  });
+  brandNameEl.addEventListener('blur', async () => {
+    let name = brandNameEl.textContent.replace(/\s+/g, ' ').trim();
+    if (!name) name = 'AryaBs';
+    if (name.length > 60) name = name.slice(0, 60);
+    brandNameEl.textContent = name;
+    const existingSession = window.AuthSystem.getSession();
+    if (existingSession) {
+      /* Sudah login -> langsung simpan ke akun ini di server */
+      await window.AuthSystem.updateProfile({ display_name: name });
+    } else {
+      /* Belum login -> tahan dulu, simpan setelah login/daftar berhasil */
+      pendingDisplayName = name;
+    }
+  });
+}
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+function showMsg(id, type, text) {
+  const el = document.getElementById(id);
+  el.className = `msg ${type}`;
+  const icons = { error: '⚠️', success: '✓', info: 'ℹ️' };
+  el.innerHTML = `<span>${icons[type]||''}</span><span>${text}</span>`;
+}
+function clearMsg(id) {
+  const el = document.getElementById(id); el.className = 'msg'; el.textContent = '';
+}
+function setLoading(btnId, on) {
+  const btn = document.getElementById(btnId);
+  btn.classList.toggle('loading', on); btn.disabled = on;
+}
+
+/* ============================================================
+   Tab / view
+   ============================================================ */
+let pendingResetEmail = '';
+
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(`view-${name}`).classList.add('active');
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.view === name));
+}
+
+document.getElementById('authTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.auth-tab'); if (tab) showView(tab.dataset.view);
+});
+document.getElementById('goRegister').addEventListener('click',    () => showView('register'));
+document.getElementById('goLogin').addEventListener('click',       () => showView('login'));
+document.getElementById('goForgot').addEventListener('click',      () => showView('forgot'));
+document.getElementById('goLoginForgot').addEventListener('click', () => showView('login'));
+document.getElementById('backToForgot').addEventListener('click',  () => showView('forgot'));
+
+/* ============================================================
+   Eye toggle
+   ============================================================ */
+document.querySelectorAll('.eye-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = document.getElementById(btn.dataset.target);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
+    btn.textContent = inp.type === 'password' ? '👁️' : '🙈';
+  });
+});
+
+/* ============================================================
+   Password strength
+   ============================================================ */
+function getStrength(pw) {
+  let s = 0;
+  if (pw.length >= 6)  s++;
+  if (pw.length >= 10) s++;
+  if (/[A-Z]/.test(pw) || /[0-9]/.test(pw)) s++;
+  if (/[^A-Za-z0-9]/.test(pw)) s++;
+  return Math.min(3, s);
+}
+document.getElementById('reg-pw').addEventListener('input', function() {
+  const pw = this.value, wrap = document.getElementById('pw-strength');
+  if (!pw) { wrap.style.display = 'none'; return; }
+  wrap.style.display = 'block';
+  const s = getStrength(pw);
+  const labels = ['', 'Lemah', 'Sedang', 'Kuat'];
+  const cls    = ['', 'filled-1', 'filled-2', 'filled-3'];
+  [1,2,3].forEach(i => {
+    document.getElementById(`bar${i}`).className = 'pw-bar' + (i <= s ? ' ' + cls[s] : '');
+  });
+  document.getElementById('pw-label-text').textContent = labels[s] || 'Lemah';
+});
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  clearMsg('login-msg');
+  const emailOrUsername = document.getElementById('login-id').value.trim();
+  const password        = document.getElementById('login-pw').value;
+  if (!emailOrUsername || !password) { showMsg('login-msg','error','Isi semua kolom terlebih dahulu.'); return; }
+  setLoading('loginBtn', true);
+  const res = await window.AuthSystem.login({ emailOrUsername, password });
+  if (res.ok) {
+    try { localStorage.setItem('last_login_id', emailOrUsername); } catch(_) {}
+    /* Kalau ada foto/logo/nama yg diubah sebelum login, simpan sekarang ke akun ini */
+    if (pendingPasFoto || pendingFormLogo || pendingDisplayName) {
+      const fields = {};
+      if (pendingPasFoto)     fields.photo         = pendingPasFoto;
+      if (pendingFormLogo)    fields.form_logo     = pendingFormLogo;
+      if (pendingDisplayName) fields.display_name  = pendingDisplayName;
+      const saveRes = await window.AuthSystem.updateProfile(fields);
+      if (!saveRes || !saveRes.ok) {
+        console.warn('Gagal menyimpan foto/logo/nama akun:', saveRes && saveRes.error);
+      }
+      pendingPasFoto = null; pendingFormLogo = null; pendingDisplayName = null;
+    }
+    setLoading('loginBtn', false);
+    showMsg('login-msg','success','Berhasil masuk! Mengarahkan…');
+    setTimeout(() => { window.location.href = 'index.html'; }, 700);
+  } else {
+    setLoading('loginBtn', false);
+    showMsg('login-msg','error', res.error);
+    const pw = document.getElementById('login-pw');
+    pw.classList.add('error');
+    setTimeout(() => pw.classList.remove('error'), 1400);
+  }
+});
+document.getElementById('login-pw').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('loginBtn').click(); });
+document.getElementById('login-id').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('login-pw').focus(); });
+
+/* ============================================================
+   REGISTER
+   ============================================================ */
+document.getElementById('registerBtn').addEventListener('click', async () => {
+  clearMsg('register-msg');
+  const username = document.getElementById('reg-username').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const pw       = document.getElementById('reg-pw').value;
+  const pw2      = document.getElementById('reg-pw2').value;
+  const agreed   = document.getElementById('agreeCheck').checked;
+  if (!username || !email || !pw || !pw2) { showMsg('register-msg','error','Isi semua kolom terlebih dahulu.'); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showMsg('register-msg','error','Format email tidak valid.'); return; }
+  if (pw.length < 6) { showMsg('register-msg','error','Password minimal 6 karakter.'); return; }
+  if (pw !== pw2)    { showMsg('register-msg','error','Konfirmasi password tidak cocok.'); return; }
+  if (!agreed)       { showMsg('register-msg','error','Centang persetujuan penyimpanan data dahulu.'); return; }
+  setLoading('registerBtn', true);
+  const res = await window.AuthSystem.register({ username, email, password: pw });
+  if (res.ok) {
+    /* Kalau ada foto/logo/nama yg diubah sebelum daftar, simpan sekarang ke akun baru ini */
+    if (pendingPasFoto || pendingFormLogo || pendingDisplayName) {
+      const fields = {};
+      if (pendingPasFoto)     fields.photo         = pendingPasFoto;
+      if (pendingFormLogo)    fields.form_logo     = pendingFormLogo;
+      if (pendingDisplayName) fields.display_name  = pendingDisplayName;
+      const saveRes = await window.AuthSystem.updateProfile(fields);
+      if (!saveRes || !saveRes.ok) {
+        console.warn('Gagal menyimpan foto/logo/nama akun:', saveRes && saveRes.error);
+      }
+      pendingPasFoto = null; pendingFormLogo = null; pendingDisplayName = null;
+    }
+    setLoading('registerBtn', false);
+    showMsg('register-msg','success','Akun berhasil dibuat! Silakan masuk.');
+    setTimeout(() => { document.getElementById('login-id').value = email; showView('login'); }, 1200);
+  } else {
+    setLoading('registerBtn', false);
+    showMsg('register-msg','error', res.error);
+  }
+});
+
+/* ============================================================
+   LUPA PASSWORD — step 1
+   ============================================================ */
+document.getElementById('requestOtpBtn').addEventListener('click', async () => {
+  clearMsg('forgot-msg');
+  const email = document.getElementById('forgot-email').value.trim();
+  if (!email) { showMsg('forgot-msg','error','Masukkan email terdaftar.'); return; }
+  setLoading('requestOtpBtn', true);
+  const res = await window.AuthSystem.requestReset(email);
+  setLoading('requestOtpBtn', false);
+  if (res.ok) {
+    pendingResetEmail = email;
+    document.getElementById('otpDisplayCode').textContent = res.otp;
+    showView('reset'); clearMsg('reset-msg');
+  } else {
+    showMsg('forgot-msg','error', res.error);
+  }
+});
+document.getElementById('forgot-email').addEventListener('keydown', e => { if (e.key==='Enter') document.getElementById('requestOtpBtn').click(); });
+
+/* ============================================================
+   RESET — step 2
+   ============================================================ */
+document.getElementById('resetBtn').addEventListener('click', async () => {
+  clearMsg('reset-msg');
+  const otp = document.getElementById('otp-input').value.trim();
+  const pw  = document.getElementById('new-pw').value;
+  const pw2 = document.getElementById('new-pw2').value;
+  if (!otp || !pw || !pw2) { showMsg('reset-msg','error','Isi semua kolom terlebih dahulu.'); return; }
+  if (pw.length < 6) { showMsg('reset-msg','error','Password minimal 6 karakter.'); return; }
+  if (pw !== pw2)    { showMsg('reset-msg','error','Konfirmasi password tidak cocok.'); return; }
+  setLoading('resetBtn', true);
+  const res = await window.AuthSystem.resetPassword(pendingResetEmail, otp, pw);
+  setLoading('resetBtn', false);
+  if (res.ok) {
+    showMsg('reset-msg','success','Password berhasil direset! Silakan masuk.');
+    setTimeout(() => { showView('login'); }, 1400);
+  } else {
+    showMsg('reset-msg','error', res.error);
+  }
+});
+
+/* ============================================================
+   Auto-redirect jika sudah login
+   ============================================================ */
+try {
+  const existing = window.AuthSystem.getSession();
+  if (existing) window.location.href = 'index.html';
+} catch(_) {}
+</script>
+</body>
+</html>

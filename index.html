@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tabungan — Pencatat Keuangan AryaBs</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ===== Topbar ===== -->
+  <div class="topbar">
+    <div class="brand">
+      <!-- Logo/foto bisa diganti klik -->
+      <div class="brand-mark" id="brandMark" title="Klik untuk ganti foto">
+        <span id="brandEmoji"></span>
+        <img id="brandImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;border-radius:12px;">
+        <span class="brand-cam">📷</span>
+      </div>
+      <div class="brand-text">
+        <h1>Tabungan</h1>
+        <p>Pencatat Keuangan AryaBs</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="user-greeting" id="userGreeting"></span>
+      <button class="btn btn-ghost btn-sm" id="logoutBtn">⎋ Keluar</button>
+      <button class="btn btn-primary" id="openModalBtn">＋ Catat Transaksi</button>
+      <div class="menu-wrap">
+        <button class="btn btn-ghost btn-sm menu-dots-btn" id="menuDotsBtn" title="Menu">⋮</button>
+        <div class="menu-dropdown" id="menuDropdown">
+          <button data-nav="menu-catat">📝 <span>Catat Transaksi</span></button>
+          <button data-nav="catCard">🏷️ <span>Kategori</span></button>
+          <button data-nav="historyCard">🗒️ <span>History Transaksi</span></button>
+          <button data-nav="statCard">📊 <span>Statistik Bulanan</span></button>
+          <button data-nav="keuanganCard">💰 <span>Keuangan</span></button>
+          <button data-nav="portofolioCard">📈 <span>Keuangan Investasi</span></button>
+          <button data-nav="goalsCard">🎯 <span>Tujuan Keuangan</span></button>
+          <button data-nav="bizCard">🏪 <span>Pengelolaan Bisnis</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Hero Balance ===== -->
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-top">
+        <div>
+          <p class="hero-label">Saldo saat ini</p>
+          <h2 class="hero-balance" id="totalSaldo">Rp 0</h2>
+        </div>
+        <div class="hero-badge" id="txCount">0 transaksi</div>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="lbl">⬆ Total Uang Masuk</div>
+          <div class="val" id="totalMasuk">Rp 0</div>
+        </div>
+        <div class="hero-stat">
+          <div class="lbl">⬇ Total Uang Keluar</div>
+          <div class="val" id="totalKeluar">Rp 0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Main grid: Kategori | Histori ===== -->
+  <div class="main-grid">
+
+    <!-- Kategori -->
+    <div class="card" id="catCard">
+      <div class="card-head">
+        <h2>Kategori</h2>
+        <div class="segmented" id="catSegment">
+          <button data-type="masuk">Masuk</button>
+          <button data-type="keluar">Keluar</button>
+          <button data-type="terbaru" class="active">Terbaru</button>
+        </div>
+        <!-- Urutan tab: Masuk | Keluar | Terbaru -->
+      </div>
+      <!-- list + scroll controls -->
+      <p class="cat-hint" id="catHint"></p>
+      <div class="scrollable-section">
+        <div class="scroll-ctrl">
+          <button class="scroll-btn" id="catScrollUp" title="Scroll ke atas">▲</button>
+          <button class="scroll-btn" id="catScrollDown" title="Scroll ke bawah">▼</button>
+        </div>
+        <div id="catBreakdown" class="list-limited"></div>
+      </div>
+      <div class="see-all-bar" id="catSeeAllBar" style="display:none;">
+        <button class="see-all-btn" id="catSeeAll">Lihat Semua Kategori</button>
+      </div>
+    </div>
+
+    <!-- Histori -->
+    <div class="card" id="historyCard">
+      <div class="card-head">
+        <h2>Histori Transaksi</h2>
+        <div class="filters">
+          <select class="filter-select" id="filterType">
+            <option value="semua">Semua</option>
+            <option value="masuk">Masuk</option>
+            <option value="keluar">Keluar</option>
+            <option value="investasi">Investasi (P/L)</option>
+          </select>
+          <select class="filter-select" id="filterCategory">
+            <option value="semua">Semua kategori</option>
+          </select>
+        </div>
+      </div>
+      <div class="scrollable-section">
+        <div class="scroll-ctrl">
+          <button class="scroll-btn" id="txScrollUp" title="Scroll ke atas">▲</button>
+          <button class="scroll-btn" id="txScrollDown" title="Scroll ke bawah">▼</button>
+        </div>
+        <div class="tx-list" id="txList"></div>
+      </div>
+      <div class="see-all-bar" id="txSeeAllBar" style="display:none;">
+        <button class="see-all-btn" id="txSeeAll">Lihat Semua Transaksi</button>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- ===== Bottom grid: Statistik | Keuangan ===== -->
+  <div class="bottom-grid">
+
+    <!-- Statistik Bulanan (compact) -->
+    <div class="card" id="statCard">
+      <div class="card-head">
+        <h2>Statistik Bulanan</h2>
+        <div class="segmented" id="chartSegment">
+          <button data-type="masuk" class="active">Masuk</button>
+          <button data-type="keluar">Keluar</button>
+        </div>
+      </div>
+      <div class="chart-year-nav">
+        <button id="chartYearPrev">‹</button>
+        <span id="chartYearLabel">2026</span>
+        <button id="chartYearNext">›</button>
+      </div>
+      <div id="chartWrap"></div>
+    </div>
+
+    <!-- Keuangan (Ringkasan Waktu) -->
+    <div class="card" id="keuanganCard">
+      <div class="card-head">
+        <h2>Keuangan</h2>
+        <div class="card-head-actions">
+          <div class="segmented" id="periodSegment">
+            <button data-period="harian">Harian</button>
+            <button data-period="mingguan">Mingguan</button>
+            <button data-period="bulanan" class="active">Bulanan</button>
+          </div>
+          <button class="btn btn-ghost btn-sm" id="exportKeuanganBtn" title="Unduh sebagai Excel">⬇️ Excel</button>
+        </div>
+      </div>
+      <div class="filters filters-block">
+        <select class="filter-select" id="periodTypeFilter">
+          <option value="semua">Semua jenis</option>
+          <option value="masuk">Masuk</option>
+          <option value="keluar">Keluar</option>
+        </select>
+        <select class="filter-select" id="periodCatFilter">
+          <option value="semua">Semua kategori</option>
+        </select>
+      </div>
+      <p class="cat-hint" id="periodHint"></p>
+      <div class="scrollable-section">
+        <div class="scroll-ctrl">
+          <button class="scroll-btn" id="periodScrollUp">▲</button>
+          <button class="scroll-btn" id="periodScrollDown">▼</button>
+        </div>
+        <div id="periodList" class="period-list-inner"></div>
+      </div>
+      <div class="see-all-bar" id="periodSeeAllBar" style="display:none;">
+        <button class="see-all-btn" id="periodSeeAll">Lihat Semua Keuangan</button>
+      </div>
+    </div>
+
+  </div><!-- /bottom-grid -->
+
+  <!-- ===== Portofolio | Tujuan Keuangan (50/50, sama seperti section lain) ===== -->
+  <div class="invest-goals-grid">
+
+    <div class="card" id="portofolioCard">
+      <div class="card-head">
+        <h2>Portofolio</h2>
+        <div class="card-head-actions">
+          <button class="btn btn-ghost btn-sm" id="exportPortofolioBtn" title="Unduh sebagai Excel">⬇️ Excel</button>
+          <button class="btn btn-primary btn-sm" id="openInvestModalBtn">＋ Transaksi</button>
+        </div>
+      </div>
+      <div class="invest-toolbar">
+        <div class="segmented" id="investPeriodSegment">
+          <button data-period="mingguan">Mingguan</button>
+          <button data-period="bulanan">Bulanan</button>
+          <button data-period="terbaru" class="active">Terbaru</button>
+        </div>
+        <div class="asset-tabs-scroll">
+          <div class="segmented asset-tabs" id="investAssetTabs">
+            <button data-asset="semua" class="active">Semua</button>
+          </div>
+        </div>
+      </div>
+      <div class="invest-stats">
+        <div class="invest-stat">
+          <div class="lbl">Total Investasi</div>
+          <div class="val" id="investTotal">Rp 0</div>
+        </div>
+        <div class="invest-stat">
+          <div class="lbl">Estimasi Nilai</div>
+          <div class="val" id="investEstValue">Rp 0</div>
+        </div>
+        <div class="invest-stat">
+          <div class="lbl">Profit / Loss</div>
+          <div class="val" id="investPL">0%</div>
+        </div>
+        <div class="invest-stat">
+          <div class="lbl">Jumlah Aset</div>
+          <div class="val" id="investAssetCount">0</div>
+        </div>
+      </div>
+      <div id="investAssetCards" class="asset-cards"></div>
+      <div class="scrollable-section">
+        <div class="scroll-ctrl">
+          <button class="scroll-btn" id="investScrollUp">▲</button>
+          <button class="scroll-btn" id="investScrollDown">▼</button>
+        </div>
+        <div id="investPeriodList" class="period-list-inner"></div>
+        <div></div>
+      </div>
+    </div>
+
+    <div class="card" id="goalsCard">
+      <div class="card-head">
+        <h2>Tujuan Keuangan</h2>
+        <div class="card-head-actions">
+          <div class="goal-overall-badge" id="goalOverallBadge">0% tercapai</div>
+          <button class="btn btn-ghost btn-sm" id="exportGoalsBtn" title="Unduh sebagai Excel">⬇️ Excel</button>
+          <button class="btn btn-primary btn-sm" id="openGoalModalBtn">＋ Tujuan Baru</button>
+        </div>
+      </div>
+      <div class="scrollable-section">
+        <div class="scroll-ctrl">
+          <button class="scroll-btn" id="goalScrollUp">▲</button>
+          <button class="scroll-btn" id="goalScrollDown">▼</button>
+        </div>
+        <div id="goalList" class="goal-grid"></div>
+      </div>
+      <div class="goal-history-section" id="goalHistorySection" style="display:none;">
+        <div class="card-head">
+          <h2>🏆 Riwayat Tujuan Tercapai</h2>
+        </div>
+        <div id="goalHistoryList" class="goal-grid"></div>
+      </div>
+    </div>
+
+  </div><!-- /invest-goals-grid -->
+
+  <!-- ===== Pengelolaan Bisnis (satu kartu, dipisah per tab) ===== -->
+  <div class="biz-grid">
+
+    <div class="card" id="bizCard">
+      <div class="card-head">
+        <h2>🏪 Pengelolaan Bisnis</h2>
+        <div class="card-head-actions">
+          <span class="biz-switcher-count" id="bizSwitcherCount"></span>
+          <button class="btn btn-ghost btn-sm" id="bizExportBtn" title="Unduh data bisnis ini sebagai Excel">⬇️ Excel</button>
+        </div>
+      </div>
+
+      <!-- Pemilih bisnis: data setiap bisnis mandiri, tinggal pilih/tambah -->
+      <div class="biz-switcher">
+        <select id="bizSwitcherSelect" class="biz-switcher-select"></select>
+        <button class="btn btn-ghost btn-sm" id="bizRenameBtn" title="Ganti nama bisnis ini">✏️</button>
+        <button class="btn btn-ghost btn-sm" id="bizAddBtn" title="Tambah bisnis baru">＋ Bisnis</button>
+        <button class="btn btn-ghost btn-sm biz-del-btn" id="bizDeleteBtn" title="Hapus bisnis ini">🗑</button>
+      </div>
+
+      <!-- Ringkasan keuangan inti: selalu terlihat, ringkas -->
+      <div class="biz-summary">
+        <div class="biz-summary-item">
+          <div class="lbl">Modal Awal</div>
+          <div class="val" id="bizModalTotal">Rp 0</div>
+        </div>
+        <div class="biz-summary-item">
+          <div class="lbl">Saldo Bisnis</div>
+          <div class="val" id="bizSaldoTotal">Rp 0</div>
+        </div>
+        <div class="biz-summary-item">
+          <div class="lbl">Untung Bersih</div>
+          <div class="val" id="bizBersihTotal">Rp 0</div>
+        </div>
+      </div>
+      <p class="biz-saldo-hint">💡 Saldo Bisnis otomatis berkurang saat kamu menambah/restock bahan, dan hanya Modal Awal &amp; Tarik Keuntungan yang memengaruhi Saldo Utama.</p>
+
+      <!-- Tab: Bahan / Barang / Transaksi -->
+      <div class="biz-tabs" id="bizTabs" role="tablist">
+        <button class="biz-tab active" data-biztab="bahan" type="button">🧺 Bahan</button>
+        <button class="biz-tab" data-biztab="barang" type="button">📦 Barang</button>
+        <button class="biz-tab" data-biztab="transaksi" type="button">📒 Transaksi</button>
+      </div>
+
+      <!-- ==== Panel: Bahan ==== -->
+      <div class="biz-panel" data-biztab-panel="bahan">
+        <div class="biz-panel-head">
+          <div class="biz-panel-head-title">🧺 Ringkasan Bahan</div>
+          <button class="btn btn-primary btn-sm" id="openBizItemModalBtn">＋ Bahan</button>
+        </div>
+        <div class="biz-mini-stats">
+          <div class="biz-mini-stat">
+            <span class="biz-mini-ico">🧺</span>
+            <div class="biz-mini-body">
+              <div class="biz-mini-val" id="bizItemCountTotal">0 Jenis</div>
+            </div>
+          </div>
+          <div class="biz-mini-stat">
+            <span class="biz-mini-ico">💰</span>
+            <div class="biz-mini-body">
+              <div class="biz-mini-val" id="bizItemValueTotal">Rp 0</div>
+              <div class="biz-mini-lbl">Total Nilai</div>
+            </div>
+          </div>
+        </div>
+        <div class="biz-toolbar">
+          <input type="text" id="bizItemSearchInput" class="biz-search-input" placeholder="🔍 Cari bahan...">
+          <select id="bizItemSortSelect" class="biz-sort-select">
+            <option value="default">Urutan Default</option>
+            <option value="name-asc">Nama A-Z</option>
+            <option value="name-desc">Nama Z-A</option>
+            <option value="stok-asc">Stok Terendah</option>
+            <option value="stok-desc">Stok Tertinggi</option>
+            <option value="harga-asc">Harga Terendah</option>
+            <option value="harga-desc">Harga Tertinggi</option>
+          </select>
+        </div>
+        <div class="biz-cat-manage" id="bizCatChips"></div>
+        <div class="scrollable-section">
+          <div class="scroll-ctrl">
+            <button class="scroll-btn" id="bizItemScrollUp" title="Scroll ke atas">▲</button>
+            <button class="scroll-btn" id="bizItemScrollDown" title="Scroll ke bawah">▼</button>
+          </div>
+          <div id="bizItemList" class="list-limited-sm biz-item-grid"></div>
+        </div>
+      </div>
+
+      <!-- ==== Panel: Barang Saya ==== -->
+      <div class="biz-panel" data-biztab-panel="barang" hidden>
+        <div class="biz-panel-head">
+          <div class="biz-panel-head-title">📦 Ringkasan Barang</div>
+          <button class="btn btn-primary btn-sm" id="openBizGoodsModalBtn">＋ Barang</button>
+        </div>
+        <div class="biz-mini-stats">
+          <div class="biz-mini-stat">
+            <span class="biz-mini-ico">📦</span>
+            <div class="biz-mini-body">
+              <div class="biz-mini-val" id="bizGoodsCountTotal">0 Jenis</div>
+            </div>
+          </div>
+          <div class="biz-mini-stat">
+            <span class="biz-mini-ico">🛒</span>
+            <div class="biz-mini-body">
+              <div class="biz-mini-val" id="bizGoodsSoldTotal">0 pcs</div>
+              <div class="biz-mini-lbl">Terjual · hari ini <b id="bizGoodsSoldTodayTotal">0 pcs</b></div>
+            </div>
+          </div>
+          <div class="biz-mini-stat">
+            <span class="biz-mini-ico">💵</span>
+            <div class="biz-mini-body">
+              <div class="biz-mini-val" id="bizGoodsKotorTotal">Rp 0</div>
+              <div class="biz-mini-lbl">Untung Kotor</div>
+            </div>
+          </div>
+          <div class="biz-mini-stat">
+            <span class="biz-mini-ico">📈</span>
+            <div class="biz-mini-body">
+              <div class="biz-mini-val" id="bizGoodsBersihTotal">Rp 0</div>
+              <div class="biz-mini-lbl">Untung Bersih</div>
+            </div>
+          </div>
+        </div>
+        <div class="biz-toolbar">
+          <input type="text" id="bizGoodsSearchInput" class="biz-search-input" placeholder="🔍 Cari barang...">
+          <select id="bizGoodsSortSelect" class="biz-sort-select">
+            <option value="default">Urutan Default</option>
+            <option value="name-asc">Nama A-Z</option>
+            <option value="name-desc">Nama Z-A</option>
+            <option value="stok-asc">Stok Terendah</option>
+            <option value="stok-desc">Stok Tertinggi</option>
+            <option value="terjual-desc">Paling Laku</option>
+          </select>
+        </div>
+        <div class="biz-cat-manage" id="bizGoodsCatChips"></div>
+        <div class="scrollable-section">
+          <div class="scroll-ctrl">
+            <button class="scroll-btn" id="bizGoodsScrollUp" title="Scroll ke atas">▲</button>
+            <button class="scroll-btn" id="bizGoodsScrollDown" title="Scroll ke bawah">▼</button>
+          </div>
+          <div id="bizGoodsList" class="list-limited-sm biz-item-grid"></div>
+        </div>
+
+        <div class="biz-subhead">🧾 Riwayat Penjualan</div>
+        <div class="segmented" id="bizGoodsPeriodSegment">
+          <button data-period="harian">Harian</button>
+          <button data-period="mingguan">Mingguan</button>
+          <button data-period="bulanan">Bulanan</button>
+          <button data-period="keseluruhan" class="active">Keseluruhan</button>
+        </div>
+        <p class="cat-hint" id="bizGoodsPeriodHint"></p>
+        <div class="scrollable-section">
+          <div class="scroll-ctrl">
+            <button class="scroll-btn" id="bizGoodsSaleScrollUp" title="Scroll ke atas">▲</button>
+            <button class="scroll-btn" id="bizGoodsSaleScrollDown" title="Scroll ke bawah">▼</button>
+          </div>
+          <div id="bizGoodsSaleList" class="list-limited-sm"></div>
+        </div>
+      </div>
+
+      <!-- ==== Panel: Transaksi Bisnis (desain & pengelompokan periode sama seperti Keuangan) ==== -->
+      <div class="biz-panel" data-biztab-panel="transaksi" hidden>
+        <div class="biz-panel-head">
+          <div class="biz-panel-substats"><span>Modal, penjualan, biaya &amp; penarikan bisnis</span></div>
+          <button class="btn btn-ghost btn-sm" id="openBizTxModalBtn">＋ Transaksi</button>
+        </div>
+        <div class="segmented" id="bizTxGranularitySegment">
+          <button data-period="harian">Harian</button>
+          <button data-period="mingguan">Mingguan</button>
+          <button data-period="bulanan" class="active">Bulanan</button>
+        </div>
+        <div class="filters filters-block">
+          <select class="filter-select" id="bizTxFilterSelect">
+            <option value="semua">Semua jenis</option>
+            <option value="masuk">Masuk</option>
+            <option value="keluar">Keluar</option>
+          </select>
+        </div>
+        <p class="cat-hint" id="bizTxHint"></p>
+        <div class="scrollable-section">
+          <div class="scroll-ctrl">
+            <button class="scroll-btn" id="bizTxScrollUp" title="Scroll ke atas">▲</button>
+            <button class="scroll-btn" id="bizTxScrollDown" title="Scroll ke bawah">▼</button>
+          </div>
+          <div id="bizTxList" class="period-list-inner"></div>
+        </div>
+        <div class="see-all-bar" id="bizTxSeeAllBar" style="display:none;">
+          <button class="see-all-btn" id="bizTxSeeAll">Lihat Semua Transaksi Bisnis</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /biz-grid -->
+
+</div><!-- /wrap -->
+
+
+<!-- ===== Transaction Modal ===== -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3 id="modalTitle">Catat Transaksi Baru</h3>
+    <div class="type-toggle" id="typeToggle">
+      <button data-type="masuk" class="active masuk">⬆ Pemasukan</button>
+      <button data-type="keluar" class="keluar">⬇ Pengeluaran</button>
+    </div>
+    <div class="field">
+      <label>Kategori</label>
+      <select id="catSelect"></select>
+    </div>
+    <div class="new-cat-section" id="newCatSection" style="display:none;">
+      <label class="new-cat-label">Nama kategori baru</label>
+      <div class="new-cat-row">
+        <input type="text" id="newCatInput" placeholder="">
+        <button class="btn btn-ghost" id="cancelCatBtn" type="button">Batal</button>
+        <button class="btn btn-primary" id="addCatBtn" type="button">Tambah</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Jumlah</label>
+      <input type="text" id="amountInput" placeholder="Rp 0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Tanggal</label>
+      <button type="button" class="date-field" id="dateFieldBtn">
+        <span id="dateFieldText">Pilih tanggal</span>
+        <span>📅</span>
+      </button>
+      <div class="calendar-panel" id="calendarPanel" style="display:none;">
+        <div class="calendar-header">
+          <button type="button" class="calendar-nav-btn" id="calPrev">‹</button>
+          <div class="calendar-title" id="calMonthYear"></div>
+          <button type="button" class="calendar-nav-btn" id="calNext">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label id="noteLabel">Catatan (opsional)</label>
+      <input type="text" id="noteInput" placeholder="">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelBtn">Batal</button>
+      <button class="btn btn-primary" id="saveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Investment Transaction Modal ===== -->
+<div class="overlay" id="investOverlay">
+  <div class="modal">
+    <h3 id="investModalTitle">Transaksi Investasi</h3>
+    <div class="field">
+      <label>Aset</label>
+      <select id="investAssetSelect"></select>
+    </div>
+    <div class="new-cat-section" id="newAssetSection" style="display:none;">
+      <label class="new-cat-label">Nama aset baru</label>
+      <div class="new-cat-row">
+        <input type="text" id="newAssetInput" placeholder="">
+        <button class="btn btn-ghost" id="cancelAssetBtn" type="button">Batal</button>
+        <button class="btn btn-primary" id="addAssetBtn" type="button">Tambah</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Jenis Transaksi</label>
+      <select id="investTypeSelect">
+        <option value="topup">➕ Modal Awal</option>
+        <option value="profit">📈 Profit</option>
+        <option value="rugi">📉 Rugi</option>
+        <option value="tarik">↩️ Tarik Dana</option>
+      </select>
+    </div>
+    <div class="field" id="investAmountField">
+      <label id="investAmountLabel">Jumlah</label>
+      <input type="text" id="investAmountInput" placeholder="Rp 0" inputmode="numeric">
+    </div>
+    <div class="field" id="investAvgPriceField">
+      <label id="investAvgPriceLabel">Harga Rata-rata Aset <span style="font-weight:500;color:var(--muted);">(opsional)</span></label>
+      <input type="text" id="investAvgPriceInput" placeholder="Rp 0 per unit" inputmode="numeric">
+      <p class="field-hint" id="investAvgPriceHint"></p>
+    </div>
+    <div class="field">
+      <label>Tanggal</label>
+      <button type="button" class="date-field" id="investDateFieldBtn">
+        <span id="investDateFieldText">Pilih tanggal</span>
+        <span>📅</span>
+      </button>
+      <div class="calendar-panel" id="investCalendarPanel" style="display:none;">
+        <div class="calendar-header">
+          <button type="button" class="calendar-nav-btn" id="investCalPrev">‹</button>
+          <div class="calendar-title" id="investCalMonthYear"></div>
+          <button type="button" class="calendar-nav-btn" id="investCalNext">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="investCalendarGrid"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Catatan (opsional)</label>
+      <input type="text" id="investNoteInput" placeholder="">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="investCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="investSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Goal (Tujuan Keuangan) Modal ===== -->
+<div class="overlay" id="goalOverlay">
+  <div class="modal">
+    <h3 id="goalModalTitle">Tujuan Keuangan Baru</h3>
+    <div class="field">
+      <label>Nama Tujuan</label>
+      <input type="text" id="goalNameInput" placeholder="">
+    </div>
+    <div class="field">
+      <label>Target Terkumpul</label>
+      <input type="text" id="goalTargetInput" placeholder="Rp 0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Target Tanggal Tercapai</label>
+      <input type="date" id="goalDeadlineInput">
+    </div>
+    <div class="field">
+      <label>Jadwal Menabung</label>
+      <div class="type-toggle" id="goalFreqToggle">
+        <button data-freq="harian" class="active" type="button">Per Hari</button>
+        <button data-freq="mingguan" type="button">Per Minggu</button>
+        <button data-freq="bulanan" type="button">Per Bulan</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="goalCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="goalSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Goal Fund (Tambah/Ambil Dana) Modal ===== -->
+<div class="overlay" id="goalFundOverlay">
+  <div class="modal">
+    <h3 id="goalFundTitle">Kelola Dana</h3>
+    <div class="type-toggle" id="goalFundToggle">
+      <button data-type="tambah" class="active masuk">⬆ Tambah Dana</button>
+      <button data-type="ambil" class="keluar">⬇ Ambil Dana</button>
+    </div>
+    <div class="field">
+      <label>Jumlah</label>
+      <input type="text" id="goalFundAmountInput" placeholder="Rp 0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Catatan (opsional)</label>
+      <input type="text" id="goalFundNoteInput" placeholder="">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="goalFundCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="goalFundSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Tambah / Ganti Nama Bisnis Modal ===== -->
+<div class="overlay" id="bizBizOverlay">
+  <div class="modal">
+    <h3 id="bizBizModalTitle">🏪 Bisnis Baru</h3>
+    <div class="field-row">
+      <div class="field" style="flex:0 0 76px;">
+        <label>Ikon</label>
+        <input type="text" id="bizBizIconInput" placeholder="🏪" maxlength="4" style="text-align:center;">
+      </div>
+      <div class="field" style="flex:1;">
+        <label>Nama Bisnis</label>
+        <input type="text" id="bizBizNameInput" placeholder="Contoh: Sate Padang">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizBizCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizBizSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Bahan (Pengelolaan Bisnis) Modal ===== -->
+<div class="overlay" id="bizItemOverlay">
+  <div class="modal">
+    <h3 id="bizItemModalTitle">Bahan Baru</h3>
+    <div class="field">
+      <label>Foto Bahan</label>
+      <div class="biz-photo-picker" id="bizPhotoPicker" title="Klik untuk pilih dari galeri">
+        <span id="bizPhotoPlaceholder">📦</span>
+        <img id="bizPhotoPreview" src="" alt="" style="display:none;">
+        <span class="icon-edit-badge">📷</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nama Bahan</label>
+      <input type="text" id="bizItemNameInput" placeholder="Contoh: Tepung Terigu">
+    </div>
+    <div class="field">
+      <label>Kategori Bahan</label>
+      <select id="bizItemCatSelect"></select>
+    </div>
+    <div class="new-cat-section" id="bizNewCatSection" style="display:none;">
+      <label class="new-cat-label">Nama kategori baru</label>
+      <div class="new-cat-row">
+        <input type="text" id="bizNewCatInput" placeholder="Contoh: Bahan Kering">
+        <button class="btn btn-ghost" id="bizCancelCatBtn" type="button">Batal</button>
+        <button class="btn btn-primary" id="bizAddCatBtn" type="button">Tambah</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Harga / Satuan</label>
+        <input type="text" id="bizItemHargaInput" placeholder="Rp 0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Stok</label>
+        <input type="text" id="bizItemStokInput" placeholder="0" inputmode="numeric">
+      </div>
+    </div>
+    <div class="biz-subtotal-hint" id="bizItemSubtotalHint" style="display:none;">
+      Total: <span id="bizItemSubtotalVal">Rp 0</span>
+    </div>
+    <div class="field">
+      <label>Satuan <span style="font-weight:500;color:var(--muted);">(opsional, cth: kg, pcs, liter)</span></label>
+      <input type="text" id="bizItemSatuanInput" placeholder="pcs">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizItemCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizItemSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Atur Stok Bahan Modal (Restock / Pakai) ===== -->
+<div class="overlay" id="bizStockOverlay">
+  <div class="modal">
+    <h3 id="bizStockModalTitle">Atur Stok</h3>
+    <p id="bizStockItemLabel" style="margin-top:-8px;"></p>
+    <div class="field">
+      <label id="bizStockQtyLabel">Jumlah</label>
+      <input type="text" id="bizStockQtyInput" placeholder="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Catatan <span style="font-weight:500;color:var(--muted);">(opsional)</span></label>
+      <input type="text" id="bizStockNoteInput" placeholder="cth: Beli dari supplier, dipakai untuk produksi">
+    </div>
+    <div class="biz-subtotal-hint" id="bizStockResultHint" style="display:none;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizStockCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizStockSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Riwayat Stok Bahan Modal ===== -->
+<div class="overlay" id="bizStockHistOverlay">
+  <div class="modal">
+    <h3 id="bizStockHistTitle">Riwayat Stok</h3>
+    <div id="bizStockHistList" class="list-limited-sm" style="max-height:340px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizStockHistCloseBtn">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Barang Modal (Tambah/Edit) ===== -->
+<div class="overlay" id="bizGoodsOverlay">
+  <div class="modal">
+    <h3 id="bizGoodsModalTitle">Barang Baru</h3>
+    <div class="field">
+      <label>Foto Barang</label>
+      <div class="biz-photo-picker" id="bizGoodsPhotoPicker" title="Klik untuk pilih dari galeri">
+        <span id="bizGoodsPhotoPlaceholder">📦</span>
+        <img id="bizGoodsPhotoPreview" src="" alt="" style="display:none;">
+        <span class="icon-edit-badge">📷</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nama Barang</label>
+      <input type="text" id="bizGoodsNameInput" placeholder="">
+    </div>
+    <div class="field">
+      <label>Kategori Barang</label>
+      <select id="bizGoodsCatSelect"></select>
+    </div>
+    <div class="new-cat-section" id="bizGoodsNewCatSection" style="display:none;">
+      <label class="new-cat-label">Nama kategori baru</label>
+      <div class="new-cat-row">
+        <input type="text" id="bizGoodsNewCatInput" placeholder="">
+        <button class="btn btn-ghost" id="bizGoodsCancelCatBtn" type="button">Batal</button>
+        <button class="btn btn-primary" id="bizGoodsAddCatBtn" type="button">Tambah</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Harga Modal / Satuan</label>
+        <input type="text" id="bizGoodsModalHargaInput" placeholder="Rp 0" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label>Harga Jual / Satuan</label>
+        <input type="text" id="bizGoodsJualHargaInput" placeholder="Rp 0" inputmode="numeric">
+      </div>
+    </div>
+    <div class="biz-subtotal-hint" id="bizGoodsProfitHint" style="display:none;">
+      Estimasi untung per unit: <span id="bizGoodsProfitVal">Rp 0</span>
+    </div>
+    <div class="field">
+      <label>Stok Awal</label>
+      <input type="text" id="bizGoodsStokInput" placeholder="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Satuan <span style="font-weight:500;color:var(--muted);">(opsional)</span></label>
+      <input type="text" id="bizGoodsSatuanInput" placeholder="pcs">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizGoodsCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizGoodsSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Atur Stok Barang Modal (Restock) ===== -->
+<div class="overlay" id="bizGoodsStockOverlay">
+  <div class="modal">
+    <h3 id="bizGoodsStockModalTitle">➕ Tambah Stok Barang</h3>
+    <p id="bizGoodsStockItemLabel" style="margin-top:-8px;"></p>
+    <div class="field">
+      <label>Jumlah ditambahkan</label>
+      <input type="text" id="bizGoodsStockQtyInput" placeholder="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Catatan <span style="font-weight:500;color:var(--muted);">(opsional)</span></label>
+      <input type="text" id="bizGoodsStockNoteInput" placeholder="">
+    </div>
+    <div class="biz-subtotal-hint" id="bizGoodsStockResultHint" style="display:none;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizGoodsStockCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizGoodsStockSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Jual Barang Modal ===== -->
+<div class="overlay" id="bizGoodsSaleOverlay">
+  <div class="modal">
+    <h3 id="bizGoodsSaleModalTitle">🛒 Catat Penjualan</h3>
+    <p id="bizGoodsSaleItemLabel" style="margin-top:-8px;"></p>
+    <div class="field">
+      <label>Jumlah Terjual</label>
+      <input type="text" id="bizGoodsSaleQtyInput" placeholder="0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Tanggal</label>
+      <button type="button" class="date-field" id="bizGoodsSaleDateFieldBtn">
+        <span id="bizGoodsSaleDateFieldText">Pilih tanggal</span>
+        <span>📅</span>
+      </button>
+      <div class="calendar-panel" id="bizGoodsSaleCalendarPanel" style="display:none;">
+        <div class="calendar-header">
+          <button type="button" class="calendar-nav-btn" id="bizGoodsSaleCalPrev">‹</button>
+          <div class="calendar-title" id="bizGoodsSaleCalMonthYear"></div>
+          <button type="button" class="calendar-nav-btn" id="bizGoodsSaleCalNext">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="bizGoodsSaleCalendarGrid"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Catatan <span style="font-weight:500;color:var(--muted);">(opsional)</span></label>
+      <input type="text" id="bizGoodsSaleNoteInput" placeholder="">
+    </div>
+    <div class="biz-subtotal-hint" id="bizGoodsSaleResultHint" style="display:none;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizGoodsSaleCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizGoodsSaleSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Riwayat Penjualan per Barang Modal ===== -->
+<div class="overlay" id="bizGoodsSaleHistOverlay">
+  <div class="modal">
+    <h3 id="bizGoodsSaleHistTitle">🧾 Riwayat Penjualan</h3>
+    <div id="bizGoodsSaleHistSummary" class="biz-subtotal-hint" style="display:none;"></div>
+    <div id="bizGoodsSaleHistList" class="list-limited-sm" style="max-height:340px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizGoodsSaleHistCloseBtn">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Transaksi Bisnis Modal ===== -->
+<div class="overlay" id="bizTxOverlay">
+  <div class="modal">
+    <h3 id="bizTxModalTitle">Transaksi Bisnis</h3>
+    <div class="field">
+      <label>Jenis Transaksi</label>
+      <select id="bizTxTypeSelect">
+        <option value="modal">💰 Modal Awal</option>
+        <option value="pemasukan">📈 Penjualan / Pemasukan</option>
+        <option value="biaya">📉 Biaya Operasional</option>
+        <option value="tarik">↩️ Tarik Keuntungan</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Jumlah</label>
+      <input type="text" id="bizTxAmountInput" placeholder="Rp 0" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label>Tanggal</label>
+      <button type="button" class="date-field" id="bizTxDateFieldBtn">
+        <span id="bizTxDateFieldText">Pilih tanggal</span>
+        <span>📅</span>
+      </button>
+      <div class="calendar-panel" id="bizTxCalendarPanel" style="display:none;">
+        <div class="calendar-header">
+          <button type="button" class="calendar-nav-btn" id="bizTxCalPrev">‹</button>
+          <div class="calendar-title" id="bizTxCalMonthYear"></div>
+          <button type="button" class="calendar-nav-btn" id="bizTxCalNext">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="bizTxCalendarGrid"></div>
+      </div>
+    </div>
+    <div class="field">
+      <label>Catatan (opsional)</label>
+      <input type="text" id="bizTxNoteInput" placeholder="">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bizTxCancelBtn">Batal</button>
+      <button class="btn btn-primary" id="bizTxSaveBtn">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Confirm Modal ===== -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal" style="max-width:360px;">
+    <h3 id="confirmTitle">Hapus data?</h3>
+    <p id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="confirmCancelBtn">Batal</button>
+      <button class="btn btn-danger" id="confirmOkBtn">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<!-- Hidden inputs -->
+<input type="file" id="iconFileInput"  accept="image/*" style="display:none;">
+<input type="file" id="brandFileInput" accept="image/*" style="display:none;">
+<input type="file" id="bizPhotoFileInput" accept="image/*" style="display:none;">
+<input type="file" id="bizGoodsPhotoFileInput" accept="image/*" style="display:none;">
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="auth.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
